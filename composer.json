@@ -1,6 +1,6 @@
 {
   "name": "mb/container",
-  "description": "description",
+  "description": "PSR-11 DI container with contextual bindings, tags, and attributes",
   "minimum-stability": "stable",
   "license": "MIT",
   "authors": [
@@ -14,12 +14,18 @@
       "MB\\Container\\": "src/"
     }
   },
+  "autoload-dev": {
+    "files": [
+      "tests/Fixtures/ContainerFixtures.php"
+    ]
+  },
   "require": {
     "php": "^8.2",
-    "psr/container": "^2.0.0",
-    "mb4it/collections": "@dev"
+    "psr/container": "^2.0.0"
   },
   "require-dev": {
-    "phpunit/phpunit": "^10.0"
+    "phpunit/phpunit": "^10.0",
+    "symfony/dependency-injection": "^8.0",
+    "illuminate/container": "^12.51"
   }
 }

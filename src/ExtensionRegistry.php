@@ -11,6 +11,11 @@ class ExtensionRegistry
         $this->extenders[$abstract][] = $closure;
     }
 
+    public function hasAny(): bool
+    {
+        return $this->extenders !== [];
+    }
+
     public function get(string $abstract): array
     {
         return $this->extenders[$abstract] ?? [];

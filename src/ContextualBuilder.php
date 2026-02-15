@@ -8,7 +8,8 @@ class ContextualBuilder
 
     public function __construct(
         private ContextualRegistry $registry,
-        private string $concrete
+        private string $concrete,
+        private Container $container
     ) {}
 
     public function needs(string $abstract): self
@@ -17,8 +18,10 @@ class ContextualBuilder
         return $this;
     }
 
-    public function give(string|callable $implementation): void
+    public function give(string|callable $implementation): self
     {
         $this->registry->add($this->concrete, $this->needs, $implementation);
+        $this->container->invalidateCompiled($this->concrete);
+        return $this;
     }
 }

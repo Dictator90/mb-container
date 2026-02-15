@@ -2,9 +2,11 @@
 
 namespace MB\Container;
 
+use ReflectionAttribute;
 use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionParameter;
+use MB\Container\Attributes\Inject;
 use MB\Container\Exceptions\ContainerException;
 
 class DefinitionCompiler
@@ -56,7 +58,11 @@ class DefinitionCompiler
             $args = [];
 
             foreach ($dependencies as $dep) {
-                if ($dep['variadic']) {
+                if (isset($dep['resolve'])) {
+                    $args[] = $dep['resolve']->resolve($c);
+                } elseif (array_key_exists('default', $dep)) {
+                    $args[] = $dep['default'];
+                } elseif ($dep['variadic']) {
                     $args = array_merge($args, [$c->make($dep['abstract'])]);
                 } else {
                     $args[] = $c->make($dep['abstract']);
@@ -75,6 +81,19 @@ class DefinitionCompiler
 
     private function compileParameter(string $concrete, ReflectionParameter $param): array
     {
+        $attributes = $param->getAttributes(Inject::class, ReflectionAttribute::IS_INSTANCEOF);
+
+        if ($attributes) {
+            $inject = $attributes[0]->newInstance();
+            if (method_exists($inject, 'resolve')) {
+                return ['resolve' => $inject];
+            }
+            return [
+                'abstract' => $inject->abstract,
+                'variadic' => false,
+            ];
+        }
+
         $type = $param->getType();
 
         if ($type instanceof ReflectionNamedType && !$type->isBuiltin()) {
@@ -83,8 +102,19 @@ class DefinitionCompiler
 
             $contextual = $this->contextual->get($concrete, $needs);
 
+            $give = $contextual ?? $needs;
+            if (is_callable($give)) {
+                return ['resolve' => new class($give) {
+                    public function __construct(private $closure) {}
+                    public function resolve(Container $c): mixed
+                    {
+                        return ($this->closure)($c);
+                    }
+                }];
+            }
+
             return [
-                'abstract' => $contextual ?? $needs,
+                'abstract' => $give,
                 'variadic' => $param->isVariadic(),
             ];
         }
@@ -93,6 +123,15 @@ class DefinitionCompiler
             return [
                 'abstract' => null,
                 'variadic' => false,
+                'default' => $param->getDefaultValue(),
+            ];
+        }
+
+        if ($param->isVariadic()) {
+            return [
+                'abstract' => null,
+                'variadic' => true,
+                'default' => [],
             ];
         }
 

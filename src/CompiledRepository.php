@@ -15,4 +15,9 @@ class CompiledRepository
     {
         return $this->factories[$abstract] ?? null;
     }
+
+    public function remove(string $abstract): void
+    {
+        unset($this->factories[$abstract]);
+    }
 }
