@@ -1,12 +1,12 @@
 {
-  "name": "mb/container",
+  "name": "mb4it/container",
   "description": "PSR-11 DI container with contextual bindings, tags, and attributes",
   "minimum-stability": "stable",
   "license": "MIT",
   "authors": [
     {
-      "name": "mbezv",
-      "email": "email@example.com"
+      "name": "Maxim Bezvodinskikh",
+      "email": "m.bezvodinskikh@gmail.com"
     }
   ],
   "autoload": {
