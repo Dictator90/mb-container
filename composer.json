@@ -26,6 +26,6 @@
   "require-dev": {
     "phpunit/phpunit": "^10.0",
     "symfony/dependency-injection": "^8.0",
-    "illuminate/container": "^12.51"
+    "illuminate/container":"^12.00"
   }
 }
